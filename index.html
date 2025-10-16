@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Thiệp Sinh Nhật</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      background: #ffd3e3; /* hồng pastel nhẹ */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      color: #333;
+    }
+    .card {
+      text-align: center;
+      padding: 40px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      position: relative;
+      width: 90%;
+      max-width: 400px;
+    }
+    h1 {
+      font-size: 28px;
+      margin-bottom: 16px;
+      color: #d6336c;
+    }
+    p {
+      font-size: 16px;
+      margin-bottom: 32px;
+    }
+    #btnCatch {
+      position: absolute;
+      left: 50%;
+      top: 60%;
+      transform: translate(-50%, -50%);
+      padding: 14px 20px;
+      font-size: 16px;
+      background: #ff80ab;
+      color: white;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: left 0.2s ease, top 0.2s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <h1>Thiệp mời Sinh Nhật 🎂💖</h1>
+    <p>Nếu bắt được nút này thì sẽ nhận thiệp mời</p>
+    <button id="btnCatch">CHẠM VÀO ĐÂY NÈ 😎</button>
+  </div>
+
+  <script>
+    const btn = document.getElementById('btnCatch');
+    const card = document.getElementById('card');
+
+    // độ nhạy (khi con trỏ cách < sensitivity px so với nút thì nút chạy)
+    const sensitivity = 220;
+
+    function getCardBounds() {
+      return card.getBoundingClientRect();
+    }
+    function getBtnBounds() {
+      return btn.getBoundingClientRect();
+    }
+
+    // Hàm để nút chạy né
+    function moveAway(mouseX, mouseY) {
+      const cardRect = getCardBounds();
+      const btnRect = getBtnBounds();
+
+      const centerX = btnRect.left + btnRect.width / 2;
+      const centerY = btnRect.top + btnRect.height / 2;
+
+      let vx = centerX - mouseX;
+      let vy = centerY - mouseY;
+      const dist = Math.hypot(vx, vy) || 1;
+      vx = vx / dist;
+      vy = vy / dist;
+
+      // khoảng dịch chuyển
+      const moveDistance = Math.max(cardRect.width, cardRect.height) * 2.5;
+
+      let targetX = centerX + vx * moveDistance;
+      let targetY = centerY + vy * moveDistance;
+
+      // chuyển sang toạ độ relative bên trong “card”
+      targetX = targetX - cardRect.left - btnRect.width / 2;
+      targetY = targetY - cardRect.top - btnRect.height / 2;
+
+      // giới hạn trong card
+      targetX = Math.max(0, Math.min(targetX, cardRect.width - btnRect.width));
+      targetY = Math.max(0, Math.min(targetY, cardRect.height - btnRect.height));
+
+      btn.style.left = targetX + 'px';
+      btn.style.top = targetY + 'px';
+    }
+
+    // Listener: khi chuột di chuyển trong vùng “card”
+    card.addEventListener('mousemove', (e) => {
+      const mouseX = e.clientX;
+      const mouseY = e.clientY;
+
+      const btnRect = getBtnBounds();
+      const centerX = btnRect.left + btnRect.width / 2;
+      const centerY = btnRect.top + btnRect.height / 2;
+      const dx = mouseX - centerX;
+      const dy = mouseY - centerY;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist < sensitivity) {
+        moveAway(mouseX, mouseY);
+      }
+    });
+
+    // Khi bấm vào nút — chuyển trang YouTube
+    btn.addEventListener('click', () => {
+      window.location.href = 'https://www.youtube.com/watch?v=AYQCmVSVVDg';
+    });
+
+    // Khi trang load, đặt nút vào giữa card
+    window.addEventListener('load', () => {
+      const cardRect = getCardBounds();
+      const btnRect = getBtnBounds();
+      const initX = (cardRect.width - btnRect.width) / 2;
+      const initY = (cardRect.height - btnRect.height) / 2 + 40; // kéo hơi xuống chút
+      btn.style.left = initX + 'px';
+      btn.style.top = initY + 'px';
+    });
+  </script>
+</body>
+</html>
